@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+<title>Feliz Día Programador</title>
+</head>
+
+<body>
+<h1>❤️👩 Feliz Día de San Valentín Programador 👨❤️</h1>
+
+<div id="maze"></div>
+
+<div class="controls">
+  <div></div>
+  <button onclick="move(0,-1)">⬆️</button>
+  <div></div>
+  <button onclick="move(-1,0)">⬅️</button>
+  <button onclick="move(0,1)">⬇️</button>
+  <button onclick="move(1,0)">➡️</button>
+</div>
+
+<script>
+const size = 21; 
+let maze = [];
+let player = {x:1, y:1};
+let goalGirl = {x:size-2, y:1};
+let goalPc = {x:size-2, y:size-2};
+
+const mazeElement = document.getElementById("maze");
+
+function generateMaze() {
+  maze = Array(size).fill().map(() => Array(size).fill(1));
+
+  function carve(x, y) {
+    const directions = [
+      [0, -2],
+      [0, 2],
+      [-2, 0],
+      [2, 0]
+    ].sort(() => Math.random() - 0.5);
+
+    for (let [dx, dy] of directions) {
+      let nx = x + dx;
+      let ny = y + dy;
+
+      if (ny > 0 && ny < size-1 && nx > 0 && nx < size-1 && maze[ny][nx] === 1) {
+        maze[ny][nx] = 0;
+        maze[y + dy/2][x + dx/2] = 0;
+        carve(nx, ny);
+      }
+    }
+  }
+
+  maze[1][1] = 0;
+  carve(1,1);
+
+  maze[goalGirl.y][goalGirl.x] = 0;
+  maze[goalPc.y][goalPc.x] = 0;
+}
+
+function draw() {
+  mazeElement.innerHTML = "";
+  mazeElement.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+
+      if (maze[y][x] === 1) cell.classList.add("wall");
+
+      if (x === player.x && y === player.y) cell.textContent = "👨";
+      if (x === goalGirl.x && y === goalGirl.y) cell.textContent = "👩";
+      if (x === goalPc.x && y === goalPc.y) cell.textContent = "💻";
+
+      mazeElement.appendChild(cell);
+    }
+  }
+}
+
+function move(dx, dy) {
+  let newX = player.x + dx;
+  let newY = player.y + dy;
+
+  if (maze[newY][newX] === 0) {
+    player.x = newX;
+    player.y = newY;
+
+    if (newX === goalGirl.x && newY === goalGirl.y) {
+      setTimeout(() => {
+        alert("❤️ Elegiste el amor... buena decisión programador!");
+        location.reload();
+      }, 100);
+    }
+
+    if (newX === goalPc.x && newY === goalPc.y) {
+      setTimeout(() => {
+        alert("💻 Elegiste el código... el verdadero amor nunca falla 😎");
+        location.reload();
+      }, 100);
+    }
+  }
+
+  draw();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp") move(0,-1);
+  if (e.key === "ArrowDown") move(0,1);
+  if (e.key === "ArrowLeft") move(-1,0);
+  if (e.key === "ArrowRight") move(1,0);
+});
+
+generateMaze();
+draw();
+
+</script>
+</body>
+</html>
+
